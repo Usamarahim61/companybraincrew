@@ -1,0 +1,8 @@
+{
+  "name": "companybraincrew",
+  "description": "CompanyBrainCrew plugins",
+  "owner": { "name": "Ch Usama Rahim" },
+  "plugins": [
+    { "name": "companybraincrew", "source": "./", "description": "Stops destructive commands, keeps context between sessions, and makes agents prove their work." }
+  ]
+}

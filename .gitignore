@@ -1,0 +1,10 @@
+.mcp.json
+.env
+.env.*
+node_modules/
+dist/
+build/
+.companybraincrew/local/
+*.log
+docs/state/
+docs/archive/

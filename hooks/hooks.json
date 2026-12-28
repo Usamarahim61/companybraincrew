@@ -1,0 +1,17 @@
+{
+  "description": "CompanyBrainCrew guard and session memory",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/runtime/brain.mjs", "hook", "claude", "session-start"], "timeout": 30 }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Write|Edit|MultiEdit|NotebookEdit|mcp__.*",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/runtime/brain.mjs", "hook", "claude", "pre-tool"], "timeout": 30, "onFailure": "block" }]
+      }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/runtime/brain.mjs", "hook", "claude", "stop"], "timeout": 30 }] }
+    ]
+  }
+}
