@@ -92,10 +92,10 @@ Edit `.companybraincrew/config.json`:
 
 ## Claude Code plugin
 
-This repository is also a Claude Code plugin with the skills, the guard and session memory. The done gate needs the project install above. Once the repository is hosted, replace `<owner>/<repo>`:
+This repository is also a Claude Code plugin with the skills, the guard and session memory. The done gate needs the project install above. In Claude Code 2.1.275 or newer, run:
 
 ```text
-/plugin install companybraincrew --marketplace <owner>/<repo>
+/plugin install companybraincrew --marketplace Usamarahim61/companybraincrew
 ```
 
 ## Contact
