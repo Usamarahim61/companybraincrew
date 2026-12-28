@@ -45,7 +45,7 @@ export const diffSnapshots = (a, b) => [...new Set([...a.keys(), ...b.keys()])].
 const receiptFile = (root) => localPath(root, 'receipt.json');
 export const readReceipt = (root) => { try { return readJson(receiptFile(root)); } catch { return null; } };
 
-function runCheck(root, check) {
+export function runCheck(root, check) {
   return new Promise((resolve) => {
     const started = Date.now();
     const posix = process.platform !== 'win32';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Added the `prove` command, which checks that a test fails on the old code and passes on the new.
+- Added eight skills: `explore-idea`, `execute-plan`, `test-first`, `run-parallel-agents`, `handle-review-feedback`, `finish-branch`, `review-session` and `write-skill`.
+- Unfinished plans in `docs/state/PLAN.md` are now shown at the start of each session.
+
 ## 1.0.1
 
 - Fixed the done gate staying off in projects that had no test command when CompanyBrainCrew was installed. Common test, lint and build commands are now found when you add them.

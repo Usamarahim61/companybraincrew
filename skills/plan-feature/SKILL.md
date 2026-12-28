@@ -29,7 +29,7 @@ Steps: 1. … (files, how to check)
 Risks and way back:
 ```
 
-Keep it to one screen. Wait for approval if the plan includes a data migration, a new paid service, a public API change or a deletion. Otherwise go ahead.
+Keep it to one screen. If the work has more than three steps or may outlast this session, save it to `docs/state/PLAN.md` with one `- [ ]` line per step, and continue with `execute-plan`. Wait for approval if the plan includes a data migration, a new paid service, a public API change or a deletion. Otherwise go ahead.
 
 ## While building
 

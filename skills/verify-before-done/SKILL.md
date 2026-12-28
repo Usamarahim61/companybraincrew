@@ -13,7 +13,7 @@ A claim needs evidence from this session, produced after the last edit.
 1. List what the user asked for. Each item needs its own evidence.
 2. Run `node .companybraincrew/brain.mjs verify`. If the project does not have it, run the project's own test, lint and build commands.
 3. Exercise the changed behaviour itself: call the endpoint, open the page, run the command. Passing tests show only what the tests cover.
-4. For a bug fix, show that the check fails without the fix and passes with it.
+4. For a bug fix, run `node .companybraincrew/brain.mjs prove <test file>` to show that the test fails without the fix and passes with it.
 5. Try the inputs most likely to break it: empty, missing, very large, duplicate, no permission, two at once.
 6. Read the diff once for leftovers: debug output, commented code, unrelated edits, secrets.
 

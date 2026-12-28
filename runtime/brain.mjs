@@ -11,6 +11,8 @@ const HELP = `CompanyBrainCrew ${VERSION}
   init [folder] [--harness claude,codex,antigravity,cursor,gemini|all] [--dry-run] [--force]
                       add it to a project (safe to run again to upgrade)
   verify              run the project's checks and record the result
+  prove <test file> [--base <commit>] [-- <command>]
+                      check that a test fails on the old code and passes on the new
   status              show the handoff notes and whether the current files are verified
   doctor              test that the hooks really work in each harness
   scan <path>         look for risky content in a skill, plugin or MCP config
@@ -68,6 +70,22 @@ async function main() {
     if (r.status === 'unstable') out(`NOT VERIFIED: files changed while the checks ran (${r.changedDuringRun.slice(0, 5).join(', ')}). Run verify again. If a check generates these files, add them to .gitignore or verify.ignore.`);
     else out(r.status === 'pass' ? `VERIFIED: ${r.checks.length} of ${r.checks.length} checks passed` : `NOT VERIFIED: ${r.checks.filter((c) => !c.pass).length} of ${r.checks.length} checks failed`);
     return r.status === 'pass' ? 0 : 1;
+  }
+  if (cmd === 'prove') {
+    const { prove } = await import('./lib/prove.mjs');
+    const cut = rest.indexOf('--');
+    const mine = cut < 0 ? rest : rest.slice(0, cut);
+    const command = cut < 0 ? '' : rest.slice(cut + 1).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
+    const b = mine.indexOf('--base');
+    if (b >= 0 && !mine[b + 1]) throw new Error('Give a commit after --base');
+    const base = b >= 0 ? mine[b + 1] : 'HEAD';
+    const files = mine.filter((a, i) => !a.startsWith('--') && (b < 0 || i !== b + 1));
+    const r = await prove(findRoot(), { files, command, base });
+    if (r.tail) out(r.tail);
+    out({ proven: `PROVEN: the test fails on the old code (${base}) and passes now. Read the failure above: it must be about the missing behaviour, not a typo or a missing file.`,
+      'passes-before': `NOT PROVEN: the test also passes on the old code (${base}), so it does not show that the change works. If the change is already committed, use --base with the commit before it.`,
+      'fails-now': 'NOT PROVEN: the test fails on the current code.', timeout: 'NOT PROVEN: the test timed out on the old code.' }[r.status]);
+    return r.status === 'proven' ? 0 : 1;
   }
   if (cmd === 'status') {
     const { sessionContext } = await import('./lib/hooks.mjs');

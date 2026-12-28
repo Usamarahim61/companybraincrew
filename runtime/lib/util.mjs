@@ -3,9 +3,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 export const DIR = '.companybraincrew';
 export const STATE_FILE = 'docs/state/STATE.md';
+export const PLAN_FILE = 'docs/state/PLAN.md';
 
 export const DEFAULT_CONFIG = {
   checks: [],

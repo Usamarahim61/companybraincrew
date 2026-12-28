@@ -13,14 +13,21 @@ Pick the smallest path that fits. A one-line fix does not need a plan, a design 
 | The task | Use |
 | --- | --- |
 | New or unfamiliar repository | `map-codebase` |
-| Unclear or multi-step work | `plan-feature` |
+| An idea that is not clear yet | `explore-idea` |
+| Clear work with several steps | `plan-feature`, then `execute-plan` |
+| New logic or a bug fix | `test-first` |
+| Independent jobs at the same time | `run-parallel-agents` |
 | Anything people will see or click | `design-ui-motion` |
 | A bug, crash or failing test | `debug-root-cause` |
 | Data, infrastructure, history or deletion | `safe-operations` |
 | Finished code | `review-changes`, then `verify-before-done` |
+| Comments from a reviewer | `handle-review-feedback` |
+| Merging or closing a branch | `finish-branch` |
 | Going live | `ship-release` |
 | Adding a skill, plugin or MCP server | `vet-skill-or-mcp` |
+| Teaching agents a repeatable task | `write-skill` |
 | Stopping, or a long session | `session-handoff` |
+| A session that went badly | `review-session` |
 
 ## The full path
 
@@ -30,13 +37,6 @@ Pick the smallest path that fits. A one-line fix does not need a plan, a design 
 4. **Evaluate.** Judge the result against the success checks from step 1, not against how the code looks. For risky work, use a fresh agent or session that has not seen your reasoning.
 5. **Ship.** Release only when the user has asked for it, with a tested way back.
 6. **Hand off.** Record decisions and next steps in `docs/state/STATE.md`.
-
-## Working with several agents
-
-- Split work only where the parts share no files and need no answers from each other. Otherwise do it in one session.
-- Give each agent the goal, the files, the limits and how to check its result. It cannot see your conversation.
-- Use a separate git worktree for each agent that edits files.
-- Check each result yourself. An agent's report is a claim, not evidence.
 
 ## Decisions that last
 

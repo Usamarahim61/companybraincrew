@@ -1,6 +1,7 @@
 ## Working rules (CompanyBrainCrew)
 
 - **Done means checked.** After changing code, run `node .companybraincrew/brain.mjs verify`. Report what it printed. If you did not run it, or it failed, say so.
+- **Prove bug fixes.** Write a test that fails first, then run `node .companybraincrew/brain.mjs prove <test file>` before you commit the fix.
 - **Never fake a pass.** Do not skip, delete or weaken a test, or mock the thing being tested, to make a check go green.
 - **Stay in scope.** Change only what the task needs. Mention other problems; do not fix them unasked.
 - **Look before you use.** Confirm that a file, function, package or setting exists before relying on it.

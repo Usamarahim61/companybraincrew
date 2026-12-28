@@ -1,7 +1,7 @@
 {
   "name": "companybraincrew",
   "displayName": "CompanyBrainCrew",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Stops destructive commands, keeps context between sessions, and makes agents prove their work.",
   "author": { "name": "Ch Usama Rahim" },
   "license": "SEE LICENSE IN LICENSE",

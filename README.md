@@ -10,11 +10,13 @@ It adds three things to the coding agent you already use: a guard that stops des
 | --- | --- |
 | The agent says tests pass when they were never run | When the agent tries to finish with changed, unchecked files, it is sent back to run your real checks. A pass counts only for the exact files that were checked. |
 | Tests are skipped or weakened to get a pass | `verify` warns about skipped, narrowed or deleted tests and checks forced to succeed. |
+| A new test passes, but would have passed without the fix too | `prove` runs the test on the old code and the new code. It must fail on the first and pass on the second. |
+| Long work is forgotten halfway | Plans are saved as a task list. Each new session is told what is done and what comes next. |
 | A new session, or another tool, starts from zero | Handoff notes in `docs/state/STATE.md` load at the start of every session, in every supported tool. |
 | The agent deletes a database, a folder or git history | Risky commands are stopped or need your approval, including inside scripts, pipes and `bash -c`. |
 | Secrets end up in the chat | Reading `.env` and key files needs your approval. Uploading them is blocked. |
 | A skill or MCP server hides something harmful | `scan` looks for hidden text, credential theft, remote code and unsafe MCP settings. |
-| Code is almost right, or does more than you asked | Short skills for planning, debugging, review and scope. |
+| Code is almost right, or does more than you asked | Short skills for exploring ideas, planning, tests, debugging, review and scope. |
 
 ## Install
 
@@ -56,6 +58,7 @@ Run these in your project as `node .companybraincrew/brain.mjs <command>`.
 | Command | What it does |
 | --- | --- |
 | `verify` | Runs your checks and records the result |
+| `prove <test file>` | Checks that a test fails on the old code and passes on the new. Add your own command after `--`. |
 | `status` | Shows the handoff notes and whether the current files are verified |
 | `doctor` | Tests that the hooks work |
 | `scan <path>` | Checks a skill, plugin or MCP config for risks |
@@ -81,12 +84,17 @@ Edit `.companybraincrew/config.json`:
 
 ## Skills
 
-`companybraincrew` picks the right one for you: `map-codebase`, `plan-feature`, `design-ui-motion`, `debug-root-cause`, `safe-operations`, `review-changes`, `verify-before-done`, `ship-release`, `vet-skill-or-mcp` and `session-handoff`.
+`companybraincrew` picks the right one for you:
+
+- **Understand and plan:** `map-codebase`, `explore-idea`, `plan-feature`, `design-ui-motion`
+- **Build:** `execute-plan`, `test-first`, `run-parallel-agents`, `debug-root-cause`, `safe-operations`
+- **Check and finish:** `review-changes`, `handle-review-feedback`, `verify-before-done`, `finish-branch`, `ship-release`
+- **Improve the agent:** `session-handoff`, `review-session`, `write-skill`, `vet-skill-or-mcp`
 
 ## Limits
 
 - The guard catches mistakes. It is not a sandbox, and a script can still do harm it cannot see. Keep backups, and do not give agents production credentials.
-- `verify` is only as good as your tests.
+- `verify` is only as good as your tests. `prove` shows that a test notices the change, not that the change is complete.
 - The done gate reminds the agent once for each state of the files. It does not trap it in a loop.
 - A clean `scan` does not prove that a skill is safe.
 
