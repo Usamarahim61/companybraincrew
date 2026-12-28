@@ -98,6 +98,10 @@ This repository is also a Claude Code plugin with the skills, the guard and sess
 /plugin install companybraincrew --marketplace <owner>/<repo>
 ```
 
+## Contact
+
+Questions, support or licensing: Ch Usama Rahim, [usamarahim61@gmail.com](mailto:usamarahim61@gmail.com).
+
 ## License
 
 Copyright (c) 2026 Ch Usama Rahim. This version is free to use, including for paid work. You may not resell it, republish it or build a competing product from it. Later versions may be paid. This is not an open-source license. See [LICENSE](LICENSE).
