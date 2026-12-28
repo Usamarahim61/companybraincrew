@@ -26,6 +26,9 @@ export function isSecretPath(p) {
     || /^(\.netrc|\.pgpass|credentials\.json|service-account.*\.json)$/.test(base) || /\.aws\/credentials$/.test(s);
 }
 
+const DB_FILE = /\.(db3?|sqlite3?|duckdb|mdb|accdb)(-wal|-journal)?$/i;
+const isDatabaseFile = (p) => DB_FILE.test(p) && !/(^|[\\/])thumbs\.db$/i.test(p);
+
 export function destructiveSql(text) {
   const sql = String(text).replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ');
   if (/\bdrop\s+(database|schema|table|column|user|role|index|view|materialized)\b/i.test(sql)) return 'SQL DROP';
@@ -145,12 +148,13 @@ function checkDelete(name, args, cwd, root) {
   } else if (['remove-item', 'ri', 'rimraf'].includes(name)) {
     recursive = name === 'rimraf' || lower.some((a) => /^-r(e|ec|ecu.*)?$/.test(a));
     targets = args.filter((a) => !a.startsWith('-'));
-  } else { // rd, rmdir, del, erase
+  } else { // rd, rmdir, del, erase, unlink
     recursive = lower.includes('/s') || lower.some((a) => /^-r/.test(a));
     targets = args.filter((a) => !a.startsWith('-') && !/^\/[a-z]$/i.test(a));
   }
   return worst(targets.map((t) => {
     const v = classifyDelete(t, cwd, root);
+    if (v?.decision === 'ask' && isDatabaseFile(t)) return ask(`deletes a database file (${t})`);
     return recursive || v?.decision === 'deny' || /outside|variable/.test(v?.reason || '') ? v : null;
   }));
 }
@@ -201,7 +205,7 @@ function checkSimple(argv, ctx) {
   }
   if (name === 'ssh') { const i = args.findIndex((a) => !a.startsWith('-')); if (args.length > i + 1) return checkShell(args.slice(i + 1).join(' '), ctx); }
 
-  if (['rm', 'remove-item', 'ri', 'rimraf', 'rd', 'rmdir', 'del', 'erase'].includes(name)) return checkDelete(name, args, cwd, root);
+  if (['rm', 'remove-item', 'ri', 'rimraf', 'rd', 'rmdir', 'del', 'erase', 'unlink'].includes(name)) return checkDelete(name, args, cwd, root);
   if (name === 'find' && args.includes('-delete')) return ask('bulk-deletes files (find -delete)');
   if (name === 'git') return checkGit(args);
   if (/^mkfs/.test(name) || ['diskpart', 'format-volume', 'clear-disk'].includes(name)) return deny('formats or repartitions a disk');
@@ -224,6 +228,7 @@ function checkSimple(argv, ctx) {
   if (/^(python|python3|py|node|ruby|perl|deno|bun)$/.test(name)) {
     const i = args.findIndex((a) => /^-(c|e|-eval)$/.test(a));
     if (i >= 0 && /shutil\.rmtree|\brm(Sync)?\(|FileUtils\.rm|rimraf/.test(args[i + 1] || '')) return ask('deletes files from inline code');
+    if (i >= 0 && /\bunlink(Sync)?\(|\bos\.remove\(/.test(args[i + 1] || '') && /\.(db3?|sqlite3?|duckdb|mdb|accdb)\b/i.test(args[i + 1])) return ask('deletes a database file from inline code');
   }
   if (['curl', 'wget', 'http', 'httpie', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod'].includes(name)) {
     if (args.some((a) => /@/.test(a) && isSecretPath(a.replace(/^.*@/, ''))) || args.some((a, i) => /^(-T|--upload-file)$/.test(a) && isSecretPath(args[i + 1] || ''))) return deny('uploads a secrets file');

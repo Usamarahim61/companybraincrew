@@ -46,7 +46,7 @@ export function doctor(root) {
 
   let config;
   try { config = loadConfig(root); } catch (e) { add('fail', `${DIR}/config.json is not valid JSON: ${e.message}`); return results; }
-  if (!config.checks.length) add('warn', `No checks in ${DIR}/config.json, so "done" cannot be verified. Add your test, lint or build command.`);
+  if (!config.checks.length) add('warn', `No test, lint or build command found, so "done" cannot be verified. Add one to the project, or set "checks" in ${DIR}/config.json.`);
   else add('ok', `Checks: ${config.checks.map((c) => c.name).join(', ')}`);
   for (const r of [...config.guard.allow, ...config.guard.ask, ...config.guard.deny]) { try { new RegExp(r); } catch { add('fail', `Guard rule is not a valid pattern: ${r}`); } }
   if (!config.guard.enabled) add('warn', 'The guard is turned off in config');

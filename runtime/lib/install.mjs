@@ -1,7 +1,7 @@
 // Adds the harness to a project, and removes it. Never overwrites files or edits it does not own.
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_CONFIG, DIR, STATE_FILE, VERSION, readJson, readText, textHash, writeFile } from './util.mjs';
+import { DEFAULT_CONFIG, DIR, STATE_FILE, VERSION, detectChecks, readJson, readText, textHash, writeFile } from './util.mjs';
 
 const START = '<!-- companybraincrew:start -->';
 const END = '<!-- companybraincrew:end -->';
@@ -47,33 +47,6 @@ export function detectHarnesses(root) {
   const found = [has('.claude', 'CLAUDE.md') && 'claude', has('.codex') && 'codex', has('.agents', '.agent') && 'antigravity',
     has('.cursor', '.cursorrules') && 'cursor', has('.gemini', 'GEMINI.md') && 'gemini'].filter(Boolean);
   return found.length ? found : ['claude', 'codex', 'antigravity'];
-}
-
-export function detectChecks(root) {
-  const checks = [];
-  const has = (f) => fs.existsSync(path.join(root, f));
-  let pkg = null; try { pkg = readJson(path.join(root, 'package.json')); } catch { /* reported by the project's own tools */ }
-  if (pkg?.scripts) {
-    const pm = has('pnpm-lock.yaml') ? 'pnpm' : has('yarn.lock') ? 'yarn' : has('bun.lock') || has('bun.lockb') ? 'bun' : 'npm';
-    for (const names of [['lint'], ['typecheck', 'type-check', 'check-types', 'tsc'], ['test'], ['build']]) {
-      const n = names.find((x) => pkg.scripts[x]);
-      if (n && !/no test specified/.test(pkg.scripts[n])) checks.push({ name: names[0], command: `${pm} run ${n}` });
-    }
-  }
-  if (has('pyproject.toml') || has('requirements.txt') || has('setup.py')) {
-    const py = readText(path.join(root, 'pyproject.toml')) || '';
-    const run = has('uv.lock') ? 'uv run ' : has('poetry.lock') ? 'poetry run ' : '';
-    if (/\[tool\.ruff/.test(py)) checks.push({ name: 'ruff', command: `${run}ruff check .` });
-    if (/\[tool\.mypy/.test(py)) checks.push({ name: 'mypy', command: `${run}mypy .` });
-    if (has('tests') || has('test') || /pytest/.test(py)) checks.push({ name: 'pytest', command: `${run}pytest -q` });
-  }
-  if (has('go.mod')) checks.push({ name: 'go vet', command: 'go vet ./...' }, { name: 'go test', command: 'go test ./...' });
-  if (has('Cargo.toml')) checks.push({ name: 'cargo test', command: 'cargo test' });
-  if (has('composer.json') && (has('phpunit.xml') || has('phpunit.xml.dist'))) checks.push({ name: 'phpunit', command: 'php vendor/bin/phpunit' });
-  if (has('pubspec.yaml')) checks.push({ name: 'flutter analyze', command: 'flutter analyze' }, { name: 'flutter test', command: 'flutter test' });
-  if (has('mvnw')) checks.push({ name: 'maven', command: process.platform === 'win32' ? 'mvnw.cmd -q verify' : './mvnw -q verify' });
-  if (has('gradlew')) checks.push({ name: 'gradle', command: process.platform === 'win32' ? 'gradlew.bat check' : './gradlew check' });
-  return checks;
 }
 
 const stripOurs = (hooks) => {

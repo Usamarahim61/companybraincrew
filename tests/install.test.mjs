@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { BRAIN, SOURCE, cli, exists, project, read, write } from './helpers.mjs';
+import { loadConfig } from '../runtime/lib/util.mjs';
 
 const tree = (root, d = '') => fs.readdirSync(path.join(root, d), { withFileTypes: true }).filter((e) => e.name !== '.git')
   .flatMap((e) => (e.isDirectory() ? tree(root, path.posix.join(d, e.name)) : [[path.posix.join(d, e.name), read(root, path.posix.join(d, e.name))]]));
@@ -64,4 +66,22 @@ test('doctor runs every harness hook for real and notices damage', (t) => {
   r = cli(root, '.companybraincrew/brain.mjs', 'doctor');
   assert.equal(r.status, 1);
   assert.match(r.stdout, /Safety files changed/); assert.match(r.stdout, /codex: guard hook is missing/);
+});
+test('a project that was empty at install is gated once it has a test command', (t) => {
+  const root = project(t, {});
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: root }; delete env.CLAUDE_PLUGIN_ROOT;
+  const hook = (event) => spawnSync(process.execPath, ['.companybraincrew/brain.mjs', 'hook', 'claude', event], { cwd: root, encoding: 'utf8', env, input: JSON.stringify({ session_id: 's', cwd: root }) }).stdout;
+  assert.equal(cli(SOURCE, BRAIN, 'init', root, '--harness', 'claude').status, 0);
+  hook('session-start');
+  write(root, 'a.js', '1');
+  assert.equal(hook('stop').trim(), '', 'nothing to run yet, so nothing is asked');
+  assert.equal(cli(root, '.companybraincrew/brain.mjs', 'verify').status, 2);
+  write(root, 'package.json', { scripts: { test: 'node -e 0' } });
+  assert.match(hook('stop'), /"block"/);
+  assert.equal(cli(root, '.companybraincrew/brain.mjs', 'verify').status, 0);
+  assert.equal(hook('stop').trim(), '');
+});
+test('configured checks are used instead of detected ones', (t) => {
+  const root = project(t, { 'package.json': { scripts: { test: 'node -e 1' } }, '.companybraincrew/config.json': { checks: [{ name: 'mine', command: 'node -e 0' }] } });
+  assert.deepEqual(loadConfig(root).checks.map((c) => c.name), ['mine']);
 });

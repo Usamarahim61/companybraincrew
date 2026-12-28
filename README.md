@@ -76,7 +76,7 @@ Edit `.companybraincrew/config.json`:
 }
 ```
 
-- `checks` are found automatically for common Node, Python, Go, Rust, PHP, Flutter and Java projects. Correct them if needed.
+- `checks` are found automatically for common Node, Python, Go, Rust, PHP, Flutter and Java projects. If the list is empty, they are looked for each time, so a new project is covered once it has a test command. Correct them if needed. To turn the done gate off, set `gate` to `false`.
 - The guard rules are regular expressions, matched against the full command. `allow` can skip a question but never a hard block.
 
 ## Skills

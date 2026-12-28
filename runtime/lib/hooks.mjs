@@ -80,7 +80,7 @@ export function sessionContext(root) {
   if (isInstalled(root)) {
     const s = verificationStatus(root);
     const text = { pass: `passed at ${s.receipt?.at}, and the files have not changed since`, fail: 'FAILED on the current files', unstable: 'files changed while the checks ran, so the result does not count',
-      stale: 'out of date: files changed since the last run', none: 'never run here', unconfigured: `no checks set in .companybraincrew/config.json, so nothing can be verified automatically` }[s.status];
+      stale: 'out of date: files changed since the last run', none: 'never run here', unconfigured: 'no test, lint or build command found, so nothing can be verified automatically' }[s.status];
     out.push(`Project checks: ${text}. Run them with: ${CLI} verify`);
   }
   return out.join('\n\n');

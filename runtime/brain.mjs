@@ -49,7 +49,7 @@ async function main() {
     out(`${r.written.length} files ${flag('--dry-run') ? 'would be written' : 'written'}, ${r.unchanged.length} already up to date`);
     if (flag('--dry-run')) r.written.forEach((f) => out(`  ${f}`));
     if (r.kept.length) out(`Kept your version of: ${r.kept.join(', ')} (use --force to replace)`);
-    out(r.checks.length ? `Checks: ${r.checks.map((c) => c.command).join(' | ')}` : 'No test, lint or build command found. Add one under "checks" in .companybraincrew/config.json.');
+    out(r.checks.length ? `Checks: ${r.checks.map((c) => c.command).join(' | ')}` : 'No test, lint or build command found yet. Common ones are picked up when you add them to the project. You can also set "checks" in .companybraincrew/config.json.');
     if (!flag('--dry-run')) out('Next: node .companybraincrew/brain.mjs doctor');
     return 0;
   }
@@ -63,7 +63,7 @@ async function main() {
   if (cmd === 'verify') {
     const { verify } = await import('./lib/verify.mjs');
     const r = await verify(needInstall(findRoot()), out);
-    if (r.status === 'unconfigured') { out('NOT VERIFIED: no checks are set in .companybraincrew/config.json'); return 2; }
+    if (r.status === 'unconfigured') { out('NOT VERIFIED: no test, lint or build command found. Add one to the project, or set "checks" in .companybraincrew/config.json'); return 2; }
     r.warnings.forEach((w) => out(`WARNING ${w}`));
     if (r.status === 'unstable') out(`NOT VERIFIED: files changed while the checks ran (${r.changedDuringRun.slice(0, 5).join(', ')}). Run verify again. If a check generates these files, add them to .gitignore or verify.ignore.`);
     else out(r.status === 'pass' ? `VERIFIED: ${r.checks.length} of ${r.checks.length} checks passed` : `NOT VERIFIED: ${r.checks.filter((c) => !c.pass).length} of ${r.checks.length} checks failed`);
